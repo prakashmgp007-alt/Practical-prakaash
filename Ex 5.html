@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Ex. No 3 - Naïve Bayes models</title>
+<style>
+:root{--bg:#101827;--panel:#172033;--code:#0b1220;--line:#2a3650;--text:#e6ebf5;--accent:#38bdf8;--ok:#34d399;
+--kw:#c792ea;--str:#a5e075;--com:#6b7a99;--num:#f78c6c;--fn:#82aaff;--bi:#ffcb6b}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:16px 12px 32px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.bar h1{font-size:1rem;margin:0}
+button{font:inherit;font-weight:600;font-size:.95rem;color:#06202e;background:var(--accent);border:0;border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button.done{background:var(--ok);color:#052e1f}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+pre{margin:0;padding:14px;background:var(--code);overflow-x:auto;-webkit-overflow-scrolling:touch;tab-size:4}
+code{font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;color:var(--text)}
+.k{color:var(--kw)}.s{color:var(--str)}.c{color:var(--com);font-style:italic}.n{color:var(--num)}.f{color:var(--fn)}.b{color:var(--bi)}
+header{padding:6px 2px 14px}
+.tag{color:var(--accent);font-size:.85rem}
+header h1{font-size:1.5rem;line-height:1.25;margin:.25rem 0 0}
+section{margin-bottom:16px}
+.bar h2{font-size:1rem;margin:0}
+.box{padding:14px 16px}
+.box p{margin:0}
+.box ol{margin:0;padding:0;list-style:none}
+.box li{padding:6px 0;border-bottom:1px solid var(--line)}
+.box li:last-child{border-bottom:0}
+@media(min-width:600px){code{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="tag">Ex. No: 3 · Date: 19/8/26</div>
+    <h1>Implementation of Naïve Bayes models</h1>
+  </header>
+
+  <section>
+    <div class="bar"><h2>Aim</h2></div>
+    <div class="box"><p>To implement Naïve Bayes Model</p></div>
+  </section>
+
+  <section>
+    <div class="bar"><h2>Algorithm</h2></div>
+    <div class="box"><ol>
+      <li>Step 1: Start</li>
+      <li>Step 2: Load initial libraries</li>
+      <li>Step 3: Import the dataset</li>
+      <li>Step 4: Print the information about the dataset</li>
+      <li>Step 5: Drop the first and last columns from the data frame</li>
+      <li>Step 6: Visualize malignant and benign tumour</li>
+      <li>Step 7: Pre-process and divide the dataset into training and testing sections</li>
+      <li>Step 8: Use Gaussian Naïve Bayes, to fit the model</li>
+      <li>Step 9: Print the accuracy score of the model</li>
+      <li>Step 10: Stop</li>
+    </ol></div>
+  </section>
+
+  <section>
+    <div class="bar">
+      <h2>Program</h2>
+      <button id="copy" type="button">Copy Code</button>
+    </div>
+    <pre><code id="out"></code></pre>
+  </section>
+
+  <section>
+    <div class="bar"><h2>Result</h2></div>
+    <div class="box"><p>Thus, the Naïve Bayes classification model was successfully implemented to classify data based on Bayes’ theorem, assuming conditional independence among features, and predict the appropriate class for the given input data.</p></div>
+  </section>
+</div>
+
+<script type="text/plain" id="src">
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+
+dataset = pd.read_csv("data.csv")
+
+print(dataset.info())
+
+dataset = dataset.drop(["id"], axis=1)
+dataset = dataset.drop(["Unnamed: 32"], axis=1)
+
+print(dataset.info())
+
+M = dataset[dataset.diagnosis == "M"]
+B = dataset[dataset.diagnosis == "B"]
+
+plt.title("Malignant vs Benign Tumor")
+plt.xlabel("Radius Mean")
+plt.ylabel("Texture Mean")
+plt.scatter(M.radius_mean, M.texture_mean, color="red", label="Malignant", alpha=0.3)
+plt.scatter(B.radius_mean, B.texture_mean, color="lime", label="Benign", alpha=0.3)
+plt.legend()
+plt.show()
+
+dataset.diagnosis = [1 if i == "M" else 0 for i in dataset.diagnosis]
+
+x = dataset.drop(["diagnosis"], axis=1)
+y = dataset.diagnosis.values
+
+x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.3, random_state=42)
+
+nb = GaussianNB()
+nb.fit(x_train, y_train)
+
+print("Naive Bayes score:", nb.score(x_test, y_test))
+</script>
+
+<script>
+(function(){
+  var KW="import|from|as|if|else|elif|for|in|while|def|return|class|and|or|not|with|try|except|True|False|None";
+  var BI="print|len|range|str|int|float|list|dict";
+  var re=new RegExp("(#[^\\n]*)|(\"[^\"\\n]*\"|'[^'\\n]*')|\\b("+KW+")\\b|\\b("+BI+")\\b(?=\\()|\\b([A-Za-z_]\\w*)(?=\\()|\\b(\\d+\\.?\\d*)\\b","g");
+  function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function hl(code){
+    var out="",last=0,m;re.lastIndex=0;
+    while((m=re.exec(code))!==null){
+      out+=esc(code.slice(last,m.index));
+      var c=m[1]?"c":m[2]?"s":m[3]?"k":m[4]?"b":m[5]?"f":"n";
+      out+='<span class="'+c+'">'+esc(m[0])+'</span>';
+      last=m.index+m[0].length;
+    }
+    return out+esc(code.slice(last));
+  }
+  var code=document.getElementById("src").textContent.replace(/^\n+|\s+$/g,"")+"\n";
+  document.getElementById("out").innerHTML=hl(code);
+
+  function fallback(text){
+    var ta=document.createElement("textarea");
+    ta.value=text;ta.setAttribute("readonly","");
+    ta.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px";
+    document.body.appendChild(ta);ta.focus();ta.select();
+    try{ta.setSelectionRange(0,text.length);}catch(e){}
+    var ok=false;try{ok=document.execCommand("copy");}catch(e){}
+    document.body.removeChild(ta);return ok;
+  }
+  var btn=document.getElementById("copy");
+  function success(){
+    btn.textContent="Copied!";btn.classList.add("done");
+    setTimeout(function(){btn.textContent="Copy Code";btn.classList.remove("done");},1600);
+  }
+  function fail(){btn.textContent="Copy failed";setTimeout(function(){btn.textContent="Copy Code";},1600);}
+  btn.addEventListener("click",function(){
+    if(navigator.clipboard&&window.isSecureContext){
+      navigator.clipboard.writeText(code).then(success,function(){fallback(code)?success():fail();});
+    }else{fallback(code)?success():fail();}
+  });
+})();
+</script>
+</body>
+</html>
