@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>IoT Practical - Experiment 5</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--muted:#9aabc2;--text:#eef4ff;--accent:#66d9a8;--line:#26364d}
+*{box-sizing:border-box}body{margin:0;padding:22px 13px 42px;background:linear-gradient(160deg,#101b2e,var(--bg) 55%);color:var(--text);font-family:system-ui,Arial,sans-serif}
+main{max-width:850px;margin:auto}header{padding:18px 4px}.tag{display:inline-block;color:#081b16;background:var(--accent);font-size:12px;font-weight:800;letter-spacing:.08em;padding:6px 10px;border-radius:99px}
+h1{font-size:clamp(28px,6vw,42px);margin:14px 0 7px}.sub,.note{color:var(--muted);line-height:1.6}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;margin:16px 0;box-shadow:0 12px 35px #0002}
+h2{font-size:19px;margin:0 0 12px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+button{border:1px solid #3a506c;background:#1b2b43;color:var(--text);border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+.primary{background:var(--accent);border-color:var(--accent);color:#071b14}
+pre{margin:0;overflow:auto;padding:16px;border-radius:12px;background:#07101d;border:1px solid #25354b;color:#d9e8ff;font-size:13px;line-height:1.65;white-space:pre}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px}.step{background:#0d1728;border:1px solid var(--line);border-radius:11px;padding:12px}.step b{display:block;color:var(--accent);margin-bottom:4px}.step span{font-size:13px;color:var(--muted)}
+li{line-height:1.9}.footer{text-align:center;color:#71839d;font-size:12px;margin-top:24px}
+@media(max-width:480px){body{padding:14px 9px 30px}.card{padding:14px}pre{font-size:12px}}
+</style></head>
+<body><main>
+<header><span class="tag">PRACTICAL REVISION</span><h1>Experiment No. 5</h1><p class="sub">Develop an IoT-based device using SBC<br>Raspberry Pi Pico W · DHT11 · ThingSpeak</p></header>
+<section class="card"><h2>Program – MicroPython</h2>
+<p class="note">This page is for studying and copying the program. Replace the Wi-Fi name, password and ThingSpeak Write API Key in Thonny before running it.</p>
+<div class="toolbar"><button class="primary" id="copyBtn">Copy code</button><button id="toggleBtn">Hide code</button></div>
+<pre id="code"><code>import network, urequests, time, dht
+from machine import Pin
+
+ssid = "Your_WiFi_Name"
+password = "Your_Password"
+api_key = "YOUR_API_KEY"
+
+sensor = dht.DHT11(Pin(15))
+
+wlan = network.WLAN(network.STA_IF)
+wlan.active(True)
+wlan.connect(ssid, password)
+
+while not wlan.isconnected():
+    time.sleep(1)
+
+while True:
+    try:
+        sensor.measure()
+        temp = sensor.temperature()
+        hum = sensor.humidity()
+
+        print("Temperature:", temp)
+        print("Humidity:", hum)
+
+        url = "https://api.thingspeak.com/update?api_key={}&field1={}&field2={}".format(api_key, temp, hum)
+
+        response = urequests.get(url)
+        response.close()
+        time.sleep(20)
+
+    except Exception as e:
+        print("Error:", e)</code></pre><p class="note" id="status" aria-live="polite"></p></section>
+<section class="card"><h2>Memorise in 5 steps</h2><div class="steps">
+<div class="step"><b>1. Import</b><span>Libraries</span></div><div class="step"><b>2. Credentials</b><span>Wi-Fi + API key</span></div>
+<div class="step"><b>3. Sensor</b><span>DHT11 on GP15</span></div><div class="step"><b>4. Connect</b><span>Connect to Wi-Fi</span></div>
+<div class="step"><b>5. Upload</b><span>Read values and send to ThingSpeak</span></div></div></section>
+<section class="card"><h2>Quick memory sequence</h2><ol><li>Measure the sensor.</li><li>Read temperature.</li><li>Read humidity.</li><li>Create the ThingSpeak URL.</li><li>Send HTTP request and close response.</li><li>Wait 20 seconds.</li><li>Print an error if an exception occurs.</li></ol></section>
+<section class="card"><h2>Pin connections</h2><p><b>DHT11 VCC</b> → Pico W 3.3V (physical pin 36)</p><p><b>DHT11 DATA</b> → GP15 (physical pin 20)</p><p><b>DHT11 GND</b> → Pico W GND (physical pin 38)</p></section>
+<p class="footer">Personal practical revision page · Experiment 5</p></main>
+<script>
+const code=document.getElementById('code'),status=document.getElementById('status');
+document.getElementById('copyBtn').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(code.innerText);status.textContent='Code copied!';}
+ catch(e){status.textContent='Select the code and copy it manually.';}
+});
+document.getElementById('toggleBtn').addEventListener('click',e=>{
+ code.hidden=!code.hidden;e.target.textContent=code.hidden?'Show code':'Hide code';
+});
+</script></body></html>
