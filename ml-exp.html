@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>AI & ML Practical - Naïve Bayes Classifier</title>
+<style>
+:root{
+  --bg:#101827; --panel:#172033; --code:#0b1220; --line:#2a3650;
+  --text:#e6ebf5; --muted:#93a0ba; --accent:#38bdf8; --ok:#34d399;
+  --kw:#c792ea; --str:#a5e075; --com:#6b7a99; --num:#f78c6c; --fn:#82aaff; --bi:#ffcb6b;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:20px 14px 40px}
+header{padding:18px 0 14px}
+.tag{color:var(--accent);font-size:.8rem;letter-spacing:.08em}
+h1{font-size:1.6rem;line-height:1.2;margin:.3rem 0 .4rem}
+.sub{color:var(--muted);margin:0}
+.top{display:flex;gap:10px;margin:16px 0 22px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:20px;overflow:hidden}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bar h2{font-size:1.05rem;margin:0}
+.btns{display:flex;gap:8px}
+button{font:inherit;font-weight:600;font-size:.92rem;color:#06202e;background:var(--accent);border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button.alt{background:transparent;color:var(--text);border:1px solid var(--line)}
+button.done{background:var(--ok);color:#052e1f;border-color:var(--ok)}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.top button{flex:1}
+pre{margin:0;padding:14px;background:var(--code);overflow-x:auto;-webkit-overflow-scrolling:touch;tab-size:4}
+pre.hide{display:none}
+code{font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;color:var(--text)}
+.k{color:var(--kw)}.s{color:var(--str)}.c{color:var(--com);font-style:italic}.n{color:var(--num)}.f{color:var(--fn)}.b{color:var(--bi)}
+footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ok);color:#052e1f;font-weight:600;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media(min-width:600px){h1{font-size:2rem}code{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="tag">AI &amp; ML PRACTICAL</div>
+    <h1>Naïve Bayes Classifier</h1>
+    <p class="sub">Breast Cancer Classification · Python</p>
+  </header>
+
+  <div class="top">
+    <button id="copyAll" type="button">Copy All Code</button>
+  </div>
+
+  <section>
+    <div class="bar">
+      <h2>Main Program</h2>
+      <div class="btns">
+        <button class="alt" type="button" data-toggle="main">Hide</button>
+        <button type="button" data-copy="main">Copy Code</button>
+      </div>
+    </div>
+    <pre id="pre-main"><code id="out-main"></code></pre>
+  </section>
+
+  <section>
+    <div class="bar">
+      <h2>Additional Evaluation Metrics</h2>
+      <div class="btns">
+        <button class="alt" type="button" data-toggle="metrics">Hide</button>
+        <button type="button" data-copy="metrics">Copy Code</button>
+      </div>
+    </div>
+    <pre id="pre-metrics"><code id="out-metrics"></code></pre>
+  </section>
+
+  <footer>Personal practical revision page · AI &amp; ML</footer>
+</div>
+<div id="toast" role="status" aria-live="polite">Copied</div>
+
+<script type="text/plain" id="src-main">
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+
+# Read the dataset
+dataset = pd.read_csv("data.csv")
+
+# Display dataset information
+print(dataset.info())
+
+# Drop unnecessary columns
+dataset = dataset.drop(["id"], axis=1)
+dataset = dataset.drop(["Unnamed: 32"], axis=1)
+
+# Display updated dataset information
+print(dataset.info())
+
+# Filter dataset into Malignant and Benign tumors
+M = dataset[dataset.diagnosis == "M"]
+B = dataset[dataset.diagnosis == "B"]
+
+# Plot the data
+plt.title("Malignant vs Benign Tumor")
+plt.xlabel("Radius Mean")
+plt.ylabel("Texture Mean")
+
+plt.scatter(M.radius_mean, M.texture_mean,
+            color="red", label="Malignant", alpha=0.3)
+
+plt.scatter(B.radius_mean, B.texture_mean,
+            color="lime", label="Benign", alpha=0.3)
+
+plt.legend()
+plt.show()
+
+# Convert diagnosis to numerical values
+dataset.diagnosis = [1 if i == "M" else 0
+                     for i in dataset.diagnosis]
+
+# Separate features (X) and target variable (y)
+x = dataset.drop(["diagnosis"], axis=1)
+y = dataset.diagnosis.values
+
+# Split dataset into train and test sets
+x_train, x_test, y_train, y_test = train_test_split(
+    x, y, test_size=0.3, random_state=42
+)
+
+# Create and train Naive Bayes classifier
+nb = GaussianNB()
+nb.fit(x_train, y_train)
+
+# Evaluate Naive Bayes classifier
+print("Naive Bayes score:", nb.score(x_test, y_test))
+</script>
+
+<script type="text/plain" id="src-metrics">
+# Additional evaluation metrics (run after the main program)
+from sklearn.metrics import (confusion_matrix, accuracy_score,
+                             precision_score, recall_score, f1_score)
+
+# Predict on the test set
+y_pred = nb.predict(x_test)
+
+# Confusion Matrix
+cm = confusion_matrix(y_test, y_pred)
+print("Confusion Matrix:\n", cm)
+
+# Accuracy
+print("Accuracy :", accuracy_score(y_test, y_pred))
+
+# Precision
+print("Precision:", precision_score(y_test, y_pred))
+
+# Recall
+print("Recall   :", recall_score(y_test, y_pred))
+
+# F1-score
+print("F1-score :", f1_score(y_test, y_pred))
+</script>
+
+<script>
+(function(){
+  var KW = "import|from|as|if|else|elif|for|in|while|def|return|class|and|or|not|with|try|except|True|False|None";
+  var BI = "print|len|range|str|int|float|list|dict";
+  var re = new RegExp(
+    "(#[^\\n]*)" +                          // 1 comment
+    "|(\"[^\"\\n]*\"|'[^'\\n]*')" +         // 2 string
+    "|\\b(" + KW + ")\\b" +                 // 3 keyword
+    "|\\b(" + BI + ")\\b(?=\\()" +          // 4 builtin
+    "|\\b([A-Za-z_]\\w*)(?=\\()" +          // 5 function call
+    "|\\b(\\d+\\.?\\d*)\\b", "g");          // 6 number
+
+  function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+  function highlight(code){
+    var out = "", last = 0, m;
+    re.lastIndex = 0;
+    while ((m = re.exec(code)) !== null) {
+      out += esc(code.slice(last, m.index));
+      var cls = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : m[4] ? "b" : m[5] ? "f" : "n";
+      out += '<span class="' + cls + '">' + esc(m[0]) + '</span>';
+      last = m.index + m[0].length;
+    }
+    return out + esc(code.slice(last));
+  }
+
+  function getSrc(id){
+    return document.getElementById("src-" + id).textContent.replace(/^\n+|\s+$/g, "") + "\n";
+  }
+
+  var codes = { main: getSrc("main"), metrics: getSrc("metrics") };
+  codes.all = codes.main + "\n" + codes.metrics;
+
+  document.getElementById("out-main").innerHTML = highlight(codes.main);
+  document.getElementById("out-metrics").innerHTML = highlight(codes.metrics);
+
+  var toast = document.getElementById("toast"), tTimer;
+  function showToast(msg){
+    toast.textContent = msg; toast.classList.add("show");
+    clearTimeout(tTimer); tTimer = setTimeout(function(){toast.classList.remove("show");}, 1600);
+  }
+
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px";
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch(e){}
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch(e){}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyText(text, btn, label){
+    function success(){
+      var old = btn.textContent;
+      btn.textContent = "Copied!"; btn.classList.add("done");
+      showToast(label + " copied");
+      setTimeout(function(){btn.textContent = old; btn.classList.remove("done");}, 1600);
+    }
+    function failure(){ showToast("Copy failed - long-press the code to copy"); }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(success, function(){
+        fallbackCopy(text) ? success() : failure();
+      });
+    } else {
+      fallbackCopy(text) ? success() : failure();
+    }
+  }
+
+  var labels = { main: "Main program", metrics: "Metrics code", all: "All code" };
+
+  document.querySelectorAll("[data-copy]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var k = b.getAttribute("data-copy");
+      copyText(codes[k], b, labels[k]);
+    });
+  });
+  var all = document.getElementById("copyAll");
+  all.addEventListener("click", function(){ copyText(codes.all, all, labels.all); });
+
+  document.querySelectorAll("[data-toggle]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var pre = document.getElementById("pre-" + b.getAttribute("data-toggle"));
+      var hidden = pre.classList.toggle("hide");
+      b.textContent = hidden ? "Show" : "Hide";
+    });
+  });
+})();
+</script>
+</body>
+</html>
